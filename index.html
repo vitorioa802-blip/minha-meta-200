@@ -1,0 +1,68 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minha Meta de Depósitos</title>
+<style>
+body{font-family:Arial;background:#f1f5f1;margin:0;padding:15px;color:#222}
+main{max-width:650px;margin:auto;background:white;padding:18px;border-radius:15px}
+h2{text-align:center;color:#166534}
+.total{text-align:center;font-size:28px;font-weight:bold;color:#15803d}
+p{text-align:center}
+.progresso{background:#ddd;border-radius:20px;height:12px;overflow:hidden}
+#barra{height:12px;background:#16a34a;width:0}
+#grade{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
+button{border:1px solid #ccc;border-radius:9px;padding:12px 2px;background:#f5f5f5;font-weight:bold}
+button.ok{background:#dcfce7;border-color:green;color:#166534}
+.limpar{width:100%;margin-top:20px;background:#eee;padding:14px}
+</style>
+</head>
+<body>
+<main>
+<h2>💰 Minha Meta de Depósitos</h2>
+<p>Junte dinheiro de R$ 1 até R$ 200</p>
+<div class="total" id="total">R$ 0,00</div>
+<p id="contagem">0 de 200 depósitos</p>
+<div class="progresso"><div id="barra"></div></div>
+<div id="grade"></div>
+<button class="limpar" onclick="limpar()">Zerar marcações</button>
+</main>
+<script>
+let marcados=new Set();
+try{
+marcados=new Set(JSON.parse(localStorage.getItem("depositos200")||"[]"));
+}catch(e){}
+const grade=document.getElementById("grade");
+function atualizar(){
+let soma=[...marcados].reduce((a,b)=>a+b,0);
+document.getElementById("total").innerText=soma.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+document.getElementById("contagem").innerText=marcados.size+" de 200 depósitos";
+document.getElementById("barra").style.width=(soma/20100*100)+"%";
+localStorage.setItem("depositos200",JSON.stringify([...marcados]));
+}
+for(let n=1;n<=200;n++){
+let b=document.createElement("button");
+b.innerHTML=n+"<br>R$ "+n;
+if(marcados.has(n))b.classList.add("ok");
+b.onclick=()=>{
+if(marcados.has(n))marcados.delete(n);
+else marcados.add(n);
+b.classList.toggle("ok",marcados.has(n));
+atualizar();
+};
+grade.appendChild(b);
+}
+function limpar(){
+if(confirm("Deseja apagar todas as marcações?")){
+marcados.clear();
+document.querySelectorAll("#grade button").forEach(b=>b.classList.remove("ok"));
+atualizar();
+}
+}
+atualizar();
+</script>
+</body>
+  </html>
+  
